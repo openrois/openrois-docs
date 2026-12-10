@@ -57,12 +57,28 @@ wait for it before `release`, which aborts a running command. The
 
 | SDK | Notes | Full reference |
 |-----|-------|----------------|
-| JavaScript | One ES module build. Uses the global `WebSocket`, or a `webSocketFactory`. `await using` disconnects at the end of a block | [README](https://github.com/openrois/openrois/blob/dev/sdk/javascript/README.md) |
+| JavaScript | One ES module build. Uses the global `WebSocket`, or a `webSocketFactory`, which receives the URL and the headers to send, `(url, headers)`, and must pass the headers on for a token to reach the gateway. `await using` disconnects at the end of a block | [README](https://github.com/openrois/openrois/blob/dev/sdk/javascript/README.md) |
 | Python | `connect()` works with `await` and with `async with`. A plain listener runs in the reader, and a coroutine in a task of its own | [README](https://github.com/openrois/openrois/blob/dev/sdk/python/README.md) |
 | Unity | Listeners run on the main thread. Clients end when Play Mode ends, also with domain reload off. Run in Linux players with IL2CPP and Mono, and in the Editor. The Android build has not run on a device, and iOS has not been built | [README](https://github.com/openrois/openrois/blob/dev/sdk/unity/README.md) |
 
-None of the SDKs has been run over `wss://`, and the gateway does not authenticate
-connections in the alpha, so use it on trusted networks only.
+## Tokens
+
+A gateway with an auth file refuses a connection without a valid bearer token, with HTTP
+401 (OpenRoIS extension). Every client SDK takes the token when it connects, and reads
+the `OPENROIS_TOKEN` environment variable when none is given:
+
+| SDK | Option | Sent as |
+|-----|--------|---------|
+| JavaScript | `RoISClient.connect(url, { token })` | The `Authorization: Bearer` header in Node.js, where `OPENROIS_TOKEN` is the default. The `token` query parameter in a browser, which cannot set WebSocket headers |
+| Python | `RoISClient.connect(url, token=...)` | The `Authorization: Bearer` header. A refused token raises `RoISConnectionError` |
+| Unity | `RoISClient.ConnectAsync(url, token: ...)` | The `Authorization: Bearer` header. A refused token raises `RoISConnectionException` |
+
+No SDK quotes the token in an error, and the Python SDK shows it as `REDACTED` in its
+debug log. A browser reports a refused upgrade as a failed connection, with no status
+code, so a missing token looks like an unreachable gateway there.
+
+None of the SDKs has been run over `wss://` yet. Use a gateway without authentication on
+trusted networks only, and see [secure a gateway](../guides/securing-a-gateway.md).
 
 ## Component SDK
 

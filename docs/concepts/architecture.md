@@ -46,8 +46,10 @@ The gateway is the process applications connect to. It hosts the main HRI Engine
 - **notifies** clients with `rois.system.profile_changed` when an adapter connects or
   leaves, so they refresh their view without polling.
 
-The gateway does not authenticate connections yet. See
-[deployment](deployment.md#security) for how to expose it safely.
+Given an auth file, the gateway also **authenticates** every client and adapter at the
+WebSocket upgrade, and limits each client to the components its allow list lets it see
+and bind. Authentication is optional and off by default. See
+[deployment](deployment.md#security) and [secure a gateway](../guides/securing-a-gateway.md).
 
 ### Adapters
 
@@ -176,6 +178,29 @@ with `rois.system.connect`, reads its profile with `rois.system.get_profile`, ad
 child engine, and broadcasts `rois.system.profile_changed` to connected applications. When
 the adapter disconnects, its components and any bindings on them are removed, and
 applications are notified again.
+
+### Authentication and Allow Lists
+
+RoIS `connect` takes no parameters and assumes a trusted network. A gateway with an auth
+file checks every WebSocket upgrade before any RoIS message, as an OpenRoIS extension
+outside the RoIS messages, and then enforces an allow list per client: the component
+refs it may **see** and the refs it may **bind**, as shell-style patterns on
+`engine_id/name`. The component ref is the enforcement point.
+
+| Interface or operation | Enforcement |
+|------------------------|-------------|
+| WebSocket upgrade | No valid identity: HTTP 401. A client token on `/adapter`, or an adapter token elsewhere: HTTP 403 |
+| `get_profile`, `search` | Leave out the components the caller may not see |
+| `bind`, `bind_any` | A hidden ref answers `UNSUPPORTED`, as a missing one does. A seen ref outside the bind list answers `ERROR` |
+| `release`, `get_parameter`, `set_parameter`, `execute` | A hidden ref answers `UNSUPPORTED`. The Command interface needs a bind, so the bind list governs it |
+| `query`, `subscribe` | A condition selects among the components the caller may see only |
+| `get_command_result`, `get_event_detail`, `get_error_detail` | An id about a hidden component answers `BAD_PARAMETER`, as an unknown id does |
+| A child engine's profile | Every engine id it declares must be one its adapter token may serve. Otherwise the gateway closes the connection |
+
+Because the gateway filters at `get_profile` and `search`, robots outside a client's allow
+list are invisible to it. The adapter's own session stays trusted: the gateway applies
+the allow lists of its clients itself. Without an auth file, every peer has every
+permission, as in RoIS 2.0. See [secure a gateway](../guides/securing-a-gateway.md).
 
 ## Design Principles
 

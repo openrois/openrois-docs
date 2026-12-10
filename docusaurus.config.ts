@@ -281,7 +281,7 @@ const config: Config = {
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.vsDark,
-      additionalLanguages: ['bash', 'json', 'python', 'csharp', 'yaml'],
+      additionalLanguages: ['bash', 'json', 'python', 'csharp', 'yaml', 'nginx'],
     },
     tableOfContents: {
       minHeadingLevel: 2,

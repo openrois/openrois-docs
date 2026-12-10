@@ -1,7 +1,7 @@
 ---
 sidebar_label: Deployment
 sidebar_position: 3
-description: Where the OpenRoIS processes run, from one laptop to the internet, how to secure a gateway today, and how media travels.
+description: Where the OpenRoIS processes run, from one laptop to the internet, how a gateway is secured, and how media travels.
 ---
 
 # Deployment
@@ -43,7 +43,8 @@ flowchart LR
 The operator application, the gateway, and each robot may be in three different places, as
 in teleoperation. WebSocket connections are outbound from the adapters, so robots behind a
 firewall can join a gateway elsewhere. The gateway serves plain WebSocket, so a reverse
-proxy in front of it terminates TLS ([security](#security)).
+proxy in front of it terminates TLS, and an auth file decides who may connect
+([security](#security)).
 
 ```mermaid
 flowchart LR
@@ -74,51 +75,73 @@ flowchart LR
 Nothing in the gateway or the SDKs is specific to physical robots. A virtual avatar
 rendered in a game engine gets its own adapter, and an application addresses it with the
 same calls it uses for a robot. A real Reachy Mini and a simulated one already run behind
-one gateway this way. An adapter for a virtual avatar is on the
-[roadmap](../project/roadmap.md).
+one gateway this way, and the MMDAgent-EX adapter puts a virtual avatar behind one gateway
+with two physical robots ([roadmap](../project/roadmap.md)).
 
 ## Security
 
-:::info[Status]
-The gateway does not authenticate or authorize connections, and serves plain WebSocket.
-Authentication and authorization come in a later release
-([roadmap](../project/roadmap.md)). Until then, use the gateway on a trusted network, or
-behind a reverse proxy as below.
+The RoIS `connect` operation takes no credentials, because the specification assumes a
+trusted network. OpenRoIS adds authentication and authorization at the gateway as an
+extension that sits outside the RoIS messages, so no method, field or return code
+changes, and every client SDK works with it.
+
+- **Authentication** happens at the WebSocket upgrade, before any RoIS message. The
+  gateway reads an auth file of hashed bearer tokens, which `openrois-gateway auth add`
+  creates, or trusts a user name header from a reverse proxy that signs users in. A
+  connection without a valid identity gets HTTP 401.
+- **Allow lists** say, for each client, which components it may see and which it may
+  bind. A component a client may not see answers like one that does not exist, so it
+  cannot learn that the component is there.
+- **Adapters** have tokens of their own, each bound to the engine ids it may serve, so
+  one adapter cannot take the place of another.
+- **Allowed origins.** A browser applies no same-origin rule to WebSockets, so the
+  gateway refuses an upgrade from a web page whose origin is not on its list, by default
+  the pages of its own machine. Programs and adapters send no origin and always pass.
+- **No token in the logs.** The gateway, the adapters and the Python SDK show tokens as
+  `REDACTED`, also at debug level.
+
+Authentication is **optional, and off by default**. Without an auth file the gateway
+accepts every peer with every permission, as RoIS 2.0 does. It listens on `127.0.0.1`
+by default, and the Docker Compose quickstart publishes its port on loopback only, so a
+first run needs no token. Bound to any other address without an auth file, it logs one
+warning at startup.
+
+:::warning
+**Without an auth file, anyone who reaches the gateway can see and command every robot
+behind it.** On a shared network, such as conference or campus Wi-Fi, that is a safety
+matter for a physical robot, not only a data one. Turn authentication on before a
+gateway listens on a network you do not control.
 :::
 
-The RoIS `connect` operation takes no credentials, because the specification assumes a
-trusted network. OpenRoIS follows it: a deployment secures the gateway from the outside,
-and the gateway makes that easy.
+The gateway speaks plain WebSocket and has no TLS of its own. Whenever traffic leaves the
+machine, a reverse proxy in front of it terminates TLS, above all when clients send
+tokens. Adapters connect on `/adapter`, and service applications on any other path, so a
+proxy can tell them apart.
 
-- It listens on `127.0.0.1` by default, and the Docker Compose quickstart publishes its
-  port on loopback only. Bound to any other address, it logs a warning.
-- Adapters connect on `/adapter`, and service applications on any other path, so a proxy
-  can tell them apart.
+[Secure a gateway](../guides/securing-a-gateway.md) walks through the three setups, from
+a laptop to a deployment behind a reverse proxy with TLS and single sign-on, with
+configurations for nginx and Caddy and a checklist.
 
-### Remote Access Through a Reverse Proxy
+### What It Does Not Do Yet
 
-Keep the gateway on loopback and let a reverse proxy terminate TLS in front of it. With
-[Caddy](https://caddyserver.com/), which obtains certificates on its own and proxies
-WebSocket connections without extra configuration:
+- Tokens do not expire. Revoking one means removing it from the auth file and
+  restarting the gateway.
+- An allow list says what a client may see and bind, not which commands it may run on a
+  component it holds.
+- Browsers send their token in the `token` query parameter, which proxies and browser
+  history may record.
+- The [MCP server](../guides/ai-agents.md#safety) has no authentication of its own in
+  its HTTP mode. Keep it on loopback, or use stdio.
 
-```text
-gateway.example.org {
-	# Adapters run next to the gateway, so the internet may not register one.
-	@adapter path /adapter
-	respond @adapter 403
-
-	reverse_proxy 127.0.0.1:8765
-}
-```
-
-Clients then connect to `wss://gateway.example.org`. To decide who may connect, add
-authentication at the proxy (client certificates, or `forward_auth` to your identity
-provider) or use a VPN. Any proxy that forwards WebSocket upgrades works the same way.
+The [security policy](https://github.com/openrois/openrois/blob/dev/SECURITY.md) lists
+these limits in full.
 
 ### Reporting a Vulnerability
 
-Please report security issues privately by email to **info@coarobo.com** with the subject
-"OpenRoIS security report", rather than in public issues. See the
+Please do not open a public issue for a security problem. Report it privately on GitHub,
+from the **Security** tab of [openrois/openrois](https://github.com/openrois/openrois/security),
+with **Report a vulnerability**. If you cannot use GitHub, email **info@coarobo.com** with
+the subject "OpenRoIS security report". See the
 [security policy](https://github.com/openrois/openrois/blob/dev/SECURITY.md).
 
 ## Media

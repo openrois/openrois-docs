@@ -51,6 +51,42 @@ One client is one session. Bindings and subscriptions end with it, and the SDKs 
 reconnect on their own: after the connection closes, connect again, then bind and
 subscribe again.
 
+### Authenticate
+
+A gateway with an auth file refuses a connection without a valid bearer token, with
+HTTP 401, before any RoIS message. Its operator creates your application's token with
+`openrois-gateway auth add`, and gives it an allow list of the components it may see and
+bind. Pass the token to `connect`:
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
+```ts
+const client = await RoISClient.connect("wss://robots.example.org", { token });
+```
+
+</TabItem>
+<TabItem value="py" label="Python">
+
+```python
+client = await RoISClient.connect("wss://robots.example.org", token=token)
+```
+
+</TabItem>
+</Tabs>
+
+Without `token`, the Python SDK, the JavaScript SDK in Node.js and the Unity SDK
+(`ConnectAsync(url, token: ...)`) read the `OPENROIS_TOKEN` environment variable, so the
+same code runs against a gateway with or without authentication. They send the token in
+the `Authorization: Bearer` header. A browser cannot set headers on a WebSocket, so the
+JavaScript SDK sends it there in the `token` query parameter: use `wss://`, because the
+URL crosses the network in the clear with `ws://`. No SDK puts the token in an error
+message or a log.
+
+A component outside your allow list answers like one that does not exist: `search` and
+`getProfile` leave it out, and an operation on its ref answers `UNSUPPORTED`. A component
+you may see but not bind answers `bind` with `ERROR`.
+
 ## Discover Components
 
 Component references have the form `engine_id/name`, for example `mock/navigation`. Do not
@@ -329,8 +365,13 @@ detail.
 
 ## Security
 
-The gateway does not authenticate connections yet, so use it on trusted networks only.
-See [deployment](../concepts/deployment.md#security).
+Authentication is optional and off by default: a gateway without an auth file accepts
+every application, and anyone who reaches it can see and command every robot behind it.
+Use a gateway without authentication on a network you trust only, such as your own
+machine or a lab network. Anywhere else, ask for a token
+([authenticate](#authenticate)), and connect with `wss://` through the reverse proxy that
+terminates TLS in front of the gateway. See [secure a gateway](securing-a-gateway.md) and
+[deployment](../concepts/deployment.md#security).
 
 ## Other Languages
 
