@@ -73,8 +73,26 @@ documents every tool, its arguments and its replies.
 
 ## Safety
 
-The gateway does not authenticate connections yet, and an agent with actions allowed can
-move a physical robot. The server limits what an agent can do:
+An agent with actions allowed can move a physical robot. A gateway with an auth file
+limits the server to what its identity may see and bind, so give the server a client
+token of its own, with an allow list that names only what the agent needs (see
+[secure a gateway](securing-a-gateway.md)):
+
+```bash
+openrois-gateway auth add agent --see 'reachy-mini/*' --bind 'reachy-mini/*'
+```
+
+The server reads the token from `OPENROIS_TOKEN`. With Claude Code:
+
+```bash
+claude mcp add openrois -e OPENROIS_TOKEN=<token> -- openrois-mcp --gateway-url ws://127.0.0.1:8765 --allow-actions
+```
+
+With a JSON configuration, add `"env": { "OPENROIS_TOKEN": "<token>" }` next to `args`.
+Components outside the server's allow list are invisible to the agent, and a component it
+may see but not bind cannot be bound.
+
+The server also limits what an agent can do:
 
 - **Read-only by default.** Without `--allow-actions`, the agent can only look.
 - **An allow list.** `--allow 'reachy_real/%'`, repeatable, limits the components an
@@ -83,6 +101,10 @@ move a physical robot. The server limits what an agent can do:
   you before it runs them.
 - **A clean exit.** When the agent closes the server, it stops what the session started,
   ends its subscriptions, releases every bind and disconnects.
+- **Local by default.** stdio needs no port. The `streamable-http` transport listens on
+  loopback unless `--host` says otherwise. It has **no authentication and no origin check
+  of its own**: whoever reaches its port acts with the gateway token the server holds,
+  and so could a web page that a local browser opens. Keep it on loopback, or use stdio.
 
 ## Several Agents
 

@@ -175,7 +175,7 @@ config = load_adapter_config(MyAdapterConfig)
 robot = RobotConnection(config.robot_address)
 engine = Engine(config.engine_id)
 engine.add_component("navigation", Navigation(robot))
-WsClient(engine, config.gateway_url).run()
+WsClient(engine, config.gateway_url, token=config.gateway_token).run()
 ```
 
 Applications see the component as `robot_1/navigation`. `WsClient` opens the shared
@@ -196,6 +196,14 @@ The environment variables (`OPENROIS_ADAPTER_GATEWAY_URL`, `OPENROIS_ADAPTER_ENG
 `OPENROIS_ADAPTER_ROBOT_ADDRESS`, `OPENROIS_ADAPTER_LOG_LEVEL`) and the matching flags
 set the four common settings. Sections of your own, for your components, come from the
 file.
+
+For a gateway with an auth file, create the adapter's token on the gateway with
+`openrois-gateway auth add robot_1 --adapter`, and give it to the adapter in
+`OPENROIS_ADAPTER_GATEWAY_TOKEN`, which the settings read into `config.gateway_token`. There
+is no flag for it, which would show it in the process list, and a token in `adapter.yaml`
+ends up wherever the file goes. The token serves only the engine id of its name, here
+`robot_1`, unless `--engine-id` lists others
+([secure a gateway](securing-a-gateway.md#2-the-auth-file)).
 
 ## ROS 2 Components
 

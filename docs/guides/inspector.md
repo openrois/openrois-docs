@@ -32,6 +32,21 @@ To inspect another gateway, enter its URL on the connect screen, or open the pag
 over `http` can reach a `ws://` gateway on the same machine or network. It cannot reach
 one from a page served over `https`.
 
+A gateway that authenticates needs a bearer token: enter it in the token field of the
+connect screen. A browser cannot set WebSocket headers, so the token goes in the `token`
+query parameter of the WebSocket URL, and you should use `wss://` beyond your own
+machine. The Inspector keeps the token in memory for the open page only, never in
+storage, in the remembered gateway URL or in the page URL. A browser does not show why
+an upgrade failed, so without a token a refused connection reads as an unreachable
+gateway, and the connect screen says the gateway may require one. A session accepted
+without a token shows a **No token** note in the header: that gateway most likely lets
+anyone who reaches it see and command its robots.
+
+The gateway also checks the origin of the page. By default it accepts the pages of its
+own machine, which covers the Inspector of `docker compose` and of its dev server. An
+Inspector hosted anywhere else needs its origin in the gateway's allowed origins
+([secure a gateway](securing-a-gateway.md#allowed-origins)).
+
 ## What It Shows
 
 | Area | What you do there |

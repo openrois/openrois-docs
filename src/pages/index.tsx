@@ -183,6 +183,8 @@ const STATUS: StatusGroup[] = [
       'The OpenRoIS Inspector, and an MCP server that lets AI agents drive robots',
       'Reachy Mini adapter, run on the real robot and in simulation',
       'Kachaka adapter, run on the real robot, alongside the Reachy Mini behind one gateway',
+      'MMDAgent-EX adapter: a virtual avatar behind one gateway with two physical robots',
+      'Optional authentication and per-client allow lists at the gateway',
     ],
   },
   {
@@ -197,8 +199,6 @@ const STATUS: StatusGroup[] = [
     label: 'Planned',
     kind: 'planned',
     items: [
-      'A physical robot and a virtual avatar behind one gateway',
-      'Authentication and authorization',
       'Media streaming, transport-neutral, with an optional WebRTC integration',
       'A stable API with semantic versioning guarantees (v1.0)',
     ],

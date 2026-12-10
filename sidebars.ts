@@ -20,6 +20,7 @@ const sidebars: SidebarsConfig = {
         'guides/service-application',
         'guides/ai-agents',
         'guides/components-and-adapters',
+        'guides/securing-a-gateway',
       ],
     },
     {
