@@ -62,9 +62,10 @@ middleware.
 
 OpenRoIS is **alpha software with an unstable API**. Release `v0.1.0` runs end to end: a
 real Reachy Mini and a simulated one behind one gateway, driven by an application and by
-an AI agent. The gateway does not authenticate connections yet, no virtual avatar adapter
-exists yet, and media streaming is not carried yet. The [roadmap](project/roadmap.md)
-lists what comes next, in order.
+an AI agent. Since December 2026, adapters for Reachy Mini, Kachaka and MMDAgent-EX put
+two physical robots and a virtual avatar behind one gateway. The gateway does not
+authenticate connections yet, and media streaming is not carried yet. The
+[roadmap](project/roadmap.md) lists what comes next, in order.
 
 ## Where to Go Next
 
