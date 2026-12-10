@@ -11,18 +11,20 @@ the [OMG RoIS Framework 2.0](https://www.omg.org/spec/RoIS/2.0). The
 [roadmap in the repository](https://github.com/openrois/openrois/blob/dev/docs/roadmap.md)
 is the status of record, and this page copies it.
 
-Until `v1.0`, OpenRoIS is **alpha, pre-1.0, with an unstable API**. The milestones are
-in order and carry no dates: each one is released when it is ready.
+Until `v1.0`, OpenRoIS is **alpha, pre-1.0, with an unstable API**. Completed
+milestones are listed in order of completion, planned ones in their intended order. Planned
+milestones carry no dates and no version numbers: each one is delivered when it is ready,
+and a version is assigned when a release is cut.
 
 ## Milestones
 
 | Milestone | Status | What it delivers |
 |-----------|--------|------------------|
 | **`v0.1.0`** (November 2026) | <span className="status-pill status-pill--available">Released</span> | Every package at `0.1.0`, released together. A physical Reachy Mini and a physical Kachaka behind one gateway, driven by a scripted application, the OpenRoIS Inspector, and an AI agent. A physical and a simulated Reachy Mini behind one gateway under one application |
-| **`v0.2`** | <span className="status-pill status-pill--planned">Planned</span> | RoIS conformance: components declared by XML profiles at run time, the types checked against the normative RoIS files on every change, a test suite that adapter authors run against their own adapter, and a conformance claim. Applications and engines that recover when a gateway or an adapter restarts |
-| **`v0.3`** | <span className="status-pill status-pill--planned">Planned</span> | A physical robot and a virtual avatar behind one gateway, controlled by one application that does not know which is which |
-| **`v0.4`** | <span className="status-pill status-pill--planned">Planned</span> | Authentication at the WebSocket upgrade and authorization per RoIS operation. Until then, a reverse proxy in front of the gateway terminates TLS ([Deployment](../concepts/deployment.md#security)) |
-| **`v0.5`** | <span className="status-pill status-pill--planned">Planned</span> | Media for the AudioStreaming and VideoStreaming components. OpenRoIS does not prescribe a media transport: a streaming component returns a descriptor of its stream, and an optional WebRTC integration serves deployments that have none |
+| **Two physical robots and a virtual avatar** (December 2026) | <span className="status-pill status-pill--available">Achieved</span> | Adapters for [Reachy Mini](https://github.com/openrois/openrois-adapter-reachy-mini) (`0.1.0`), [Kachaka](https://github.com/openrois/openrois-adapter-kachaka) (`0.1.0a1`) and [MMDAgent-EX](https://github.com/openrois/openrois-adapter-mmdagent-ex) (`0.1.0.dev1`) behind one gateway, controlled by one application that does not know which is which. Each adapter is released from its own repository |
+| **RoIS conformance** | <span className="status-pill status-pill--planned">Planned</span> | RoIS conformance: components declared by XML profiles at run time, the types checked against the normative RoIS files on every change, a test suite that adapter authors run against their own adapter, and a conformance claim. Applications and engines that recover when a gateway or an adapter restarts |
+| **Authentication and authorization** | <span className="status-pill status-pill--planned">Planned</span> | Authentication at the WebSocket upgrade and authorization per RoIS operation. Until then, a reverse proxy in front of the gateway terminates TLS ([Deployment](../concepts/deployment.md#security)) |
+| **Media** | <span className="status-pill status-pill--planned">Planned</span> | Media for the AudioStreaming and VideoStreaming components. OpenRoIS does not prescribe a media transport: a streaming component returns a descriptor of its stream, and an optional WebRTC integration serves deployments that have none |
 | **`v1.0`** | <span className="status-pill status-pill--planned">Planned</span> | A stable API, and the first release with semantic versioning guarantees. It stands on the milestones above: the conformance claim, authentication, and reference adapters for two robots and a virtual avatar, on Linux, Windows and macOS |
 | Beyond `v1.0` | <span className="status-pill status-pill--planned">Beyond 1.0</span> | The remaining basic RoIS HRI Components, each released when it is ready. A registry of community components and adapters, and a Hub that shows operators the adapters, sessions and health of a deployment |
 
@@ -46,6 +48,8 @@ Each layer builds on the one below it.
   in between.
 - `0.x` releases may break the API without notice.
 - `v1.0` is the first release with semantic versioning guarantees.
+- Adapters are versioned and released from their own repositories, independently of the
+  project tag.
 
 ## Contributing
 
