@@ -85,7 +85,7 @@ openrois-gateway auth add agent --see 'reachy-mini/*' --bind 'reachy-mini/*'
 The server reads the token from `OPENROIS_TOKEN`. With Claude Code:
 
 ```bash
-claude mcp add --env OPENROIS_TOKEN=<token> openrois -- openrois-mcp --gateway-url ws://127.0.0.1:8765 --allow-actions
+claude mcp add openrois -e OPENROIS_TOKEN=<token> -- openrois-mcp --gateway-url ws://127.0.0.1:8765 --allow-actions
 ```
 
 With a JSON configuration, add `"env": { "OPENROIS_TOKEN": "<token>" }` next to `args`.
